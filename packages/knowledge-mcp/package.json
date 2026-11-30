@@ -1,7 +1,7 @@
 {
   "name": "@jushijiyuan/knowledge-mcp",
-  "version": "0.3.0",
-  "description": "Read-only CLI and MCP client for the 具身纪元 article knowledge service",
+  "version": "0.4.0",
+  "description": "Read-only CLI and MCP client for 具身纪元 WeChat articles and source radar",
   "type": "module",
   "license": "MIT",
   "engines": {

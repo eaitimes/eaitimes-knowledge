@@ -14,11 +14,26 @@ test('CLI logs in with a key on stdin and queries through the saved profile', as
   const dir = await mkdtemp(join(tmpdir(), 'knowledge-cli-'));
   const key = 'synthetic-test-key';
   const pub = 'https://mp.weixin.qq.com/s/example';
+  const radarItem = {
+    id: 'radar-1', source_type: 'paper', title: '灵巧手触觉', content: '原文节选',
+    original_summary: '论文摘要', original_url: 'https://example.com/paper',
+    published_at: '2026-11-29T00:00:00Z',
+  };
   const calls = [];
   const http = createServer(async (request, response) => {
     calls.push(request.url);
     assert.equal(request.headers.authorization, 'Bearer ' + key);
     response.setHeader('Content-Type', 'application/json');
+    if (request.url === '/prefix/api/v1/knowledge/discover') {
+      assert.equal(request.method, 'POST');
+      const parts = [];
+      for await (const chunk of request) parts.push(chunk);
+      assert.deepEqual(JSON.parse(Buffer.concat(parts)), {
+        question: '灵巧手触觉', limit: 3, source_type: 'paper', days: 7,
+      });
+      response.end(JSON.stringify({ items: [radarItem], search_mode: 'hybrid' }));
+      return;
+    }
     if (request.url.endsWith('/search')) {
       assert.equal(request.method, 'POST');
       const parts = [];
@@ -46,13 +61,26 @@ test('CLI logs in with a key on stdin and queries through the saved profile', as
     const search = await command(['search', '找几篇灵巧手文章', '--limit', '2']);
     assert.deepEqual(JSON.parse(search.stdout), { items: [{ id: 'abc', wechat_url: pub }] });
     await assert.rejects(command(['search', '灵巧手', '--limit', '11']));
+    const radar = await command(['discover', ' 灵巧手触觉 ', '--limit', '3', '--source-type', 'paper', '--days', '7']);
+    assert.deepEqual(JSON.parse(radar.stdout), { items: [radarItem], search_mode: 'hybrid' });
+    for (const invalid of [
+      ['--source-type', 'wechat'],
+      ['--days', '366'],
+      ['--days', '2.5'],
+      ['--identity', 'admin'],
+    ]) {
+      await assert.rejects(command(['discover', '灵巧手触觉', ...invalid]), error => {
+        assert.equal(error.stdout, '');
+        return /Invalid arguments/.test(error.stderr);
+      });
+    }
     const res = await command(['article', 'links', 'abc']);
     assert.deepEqual(JSON.parse(res.stdout), { id: 'abc', publications: [{ url: pub }] });
     await assert.rejects(command(['article', 'get', '../usage']), error => {
       assert.equal(error.stdout, '');
       return /Invalid arguments/.test(error.stderr);
     });
-    assert.equal(calls.length, 4);
+    assert.equal(calls.length, 5);
     await command(['auth', 'logout']);
     await assert.rejects(command(['usage']));
   } finally {

@@ -3,12 +3,13 @@ import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import { ApiError, createKnowledgeClient, parseBaseUrl } from './client.js';
 import { clearProfile, resolveProfile, saveProfile, type Profile } from './credentials.js';
-import { articleId, readInput, readerSearchInput } from './inputs.js';
+import { articleId, discoverInput, readInput, readerSearchInput } from './inputs.js';
 
 const help = `knowledge-cli auth login --api-url URL --api-key-stdin
 knowledge-cli auth status
 knowledge-cli auth logout
 knowledge-cli search QUESTION [--limit N]
+knowledge-cli discover QUESTION [--limit N] [--source-type paper|video|web] [--days N]
 knowledge-cli article get ID
 knowledge-cli article read ID [--limit N] [--offset N]
 knowledge-cli article links ID
@@ -65,6 +66,21 @@ async function query(command: string, args: string[]) {
     if (positionals.length !== 1) throw invalid();
     const body = readerSearchInput.parse({ question: positionals[0], limit: asInteger(values.limit) });
     return createKnowledgeClient(await resolveProfile()).post('/search', body);
+  }
+  if (command === 'discover') {
+    const { positionals, values } = parseArgs({
+      args,
+      options: { limit: paging.limit, 'source-type': { type: 'string' }, days: { type: 'string' } },
+      allowPositionals: true,
+    });
+    if (positionals.length !== 1) throw invalid();
+    const body = discoverInput.parse({
+      question: positionals[0],
+      limit: asInteger(values.limit),
+      source_type: values['source-type'],
+      days: asInteger(values.days),
+    });
+    return createKnowledgeClient(await resolveProfile()).post('/discover', body);
   }
   if (command === 'usage' && args.length === 0) {
     path = '/usage';

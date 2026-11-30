@@ -1,10 +1,12 @@
 # 具身纪元知识库
 
-让 AI 检索具身纪元公众号的历史文章，返回标题、摘要和正式微信链接。适用于 Codex、Claude Code、Cursor，以及能运行终端命令或发起 HTTP 请求的 AI 工具。
+让 AI 检索具身纪元公众号文章和内容雷达收录的论文、视频与网页。适用于 Codex、Claude Code、Cursor，以及能运行终端命令或发起 HTTP 请求的 AI 工具。
 
 > **试着问 AI**
 >
-> 请用具身纪元知识库找 3 篇讲灵巧手触觉传感器的文章，按相关度给我标题、一句话摘要和微信阅读链接。
+> 查找最近 7 天关于灵巧手触觉传感器的 3 篇论文，给我日期、要点和原始链接。
+>
+> 查找具身纪元公众号讲灵巧手的文章，给我标题和微信阅读链接。
 
 ## 1. 安装客户端
 
@@ -15,7 +17,7 @@ git clone https://github.com/eaitimes/eaitimes-knowledge.git
 cd eaitimes-knowledge/packages/knowledge-mcp
 npm ci
 npm pack
-npm install -g ./jushijiyuan-knowledge-mcp-0.3.0.tgz
+npm install -g ./jushijiyuan-knowledge-mcp-0.4.0.tgz
 knowledge-cli --help
 ```
 
@@ -37,6 +39,7 @@ unset KNOWLEDGE_READER_KEY
 
 ```sh
 knowledge-cli auth status
+knowledge-cli discover '人形机器人灵巧手触觉' --source-type paper --days 7 --limit 3
 knowledge-cli search '有没有讲人形机器人灵巧手触觉的文章？' --limit 3
 ```
 
@@ -86,6 +89,7 @@ claude mcp list
 
 | 工具 | 用途 |
 | --- | --- |
+| `discover_sources` | 检索论文、视频与网页。支持按来源类型和天数过滤，返回原始链接与可用的发布时间 |
 | `find_wechat_articles` | 根据自然语言问题搜索。每次最多 10 条，返回标题、摘要和 `wechat_url` |
 | `get_article` | 按文章 ID 查询元信息和发布链接 |
 | `read_article` | 按文章 ID 分段读取正文 |
@@ -94,16 +98,16 @@ claude mcp list
 
 ## 用终端、Skill 或 HTTP 接入
 
-- **有终端工具的 AI** 可以直接执行 `knowledge-cli search "你的问题" --limit 5` 并读取 JSON。支持 Skill 的客户端可以安装已有的 [具身纪元检索 Skill](packages/knowledge-mcp/skills/jushijiyuan-knowledge/SKILL.md)。
+- **有终端工具的 AI** 可以执行 `knowledge-cli discover "你的问题"` 检索来源，或用 `knowledge-cli search "你的问题"` 查询公众号文章。支持 Skill 的客户端可以安装已有的 [具身纪元检索 Skill](packages/knowledge-mcp/skills/jushijiyuan-knowledge/SKILL.md)。
 - **支持 HTTP 请求的工作流或自建 AI** 可以调用下方读者 API。当前 MCP 使用本地 stdio。只接受远程 MCP URL 的客户端需要另外部署协议桥接。
 
 ```sh
-curl -fsS "${KNOWLEDGE_API_URL%/}/api/v1/knowledge/search" \
+curl -fsS "${KNOWLEDGE_API_URL%/}/api/v1/knowledge/discover" \
   -H "Authorization: Bearer ${KNOWLEDGE_API_KEY}" \
   -H 'Content-Type: application/json' \
-  -d '{"question":"有哪些讲灵巧手触觉的文章？","limit":3}'
+  -d '{"question":"灵巧手触觉","source_type":"paper","days":7,"limit":3}'
 ```
 
-搜索结果限定为已开放、已绑定正式微信链接的文章。结果为空时，可以换成更具体的关键词。收到 `401` 时先运行 `knowledge-cli auth status` 检查凭证。旧版浏览器登录用户需向运营方领取读者 API Key，重新登录后重启 MCP 客户端。收到 `429` 时按返回的重试时间等待。
+雷达结果包含标题、归档内容、原文摘要和原文链接。仅在来源提供摘要时填充 `original_summary`。`published_at` 为空时表示发布时间未知。公众号检索用 `POST /api/v1/knowledge/search`，结果包含已开放文章的正式微信链接。结果为空时，可以换成更具体的关键词。收到 `401` 时先运行 `knowledge-cli auth status` 检查凭证。旧版浏览器登录用户需向运营方领取读者 API Key，重新登录后重启 MCP 客户端。收到 `429` 时按返回的重试时间等待。
 
 API 服务由运营方单独部署和管理。客户端参数和凭证保存位置见 [CLI 与 MCP 命令参考](packages/knowledge-mcp/README.md)。

@@ -1,13 +1,13 @@
 # 具身纪元知识库 CLI 和 MCP
 
-用自然语言检索具身纪元公众号历史文章。检索返回标题、摘要和正式微信链接，每次最多 10 条。可以在终端使用，也可以接入支持 stdio MCP 的 AI 客户端。
+用自然语言检索内容雷达收录的论文、视频和网页，以及具身纪元公众号文章。可以在终端使用，也可以接入支持 stdio MCP 的 AI 客户端。
 
 ## 安装
 
 需要 Node.js 22 或更新版本。使用项目提供的安装包。
 
 ```sh
-npm install -g ./jushijiyuan-knowledge-mcp-0.3.0.tgz
+npm install -g ./jushijiyuan-knowledge-mcp-0.4.0.tgz
 knowledge-cli --help
 ```
 
@@ -25,6 +25,7 @@ printf '%s\n' "$KNOWLEDGE_READER_KEY" | knowledge-cli auth login \
 unset KNOWLEDGE_READER_KEY
 
 knowledge-cli auth status
+knowledge-cli discover '灵巧手触觉' --source-type paper --days 7 --limit 3
 knowledge-cli search '有哪些讲具身智能灵巧手触觉的文章？' --limit 5
 knowledge-cli article links ARTICLE_ID
 knowledge-cli article get ARTICLE_ID
@@ -32,6 +33,8 @@ knowledge-cli article read ARTICLE_ID --limit 3000 --offset 0
 knowledge-cli usage
 knowledge-cli auth logout
 ```
+
+`discover` 的 `--source-type` 接受 `paper`、`video` 或 `web`。使用 `--days` 时填写 1–365 的整数。省略时由服务选择来源和时间范围。每次最多返回 10 条，使用 `original_url` 打开原始来源。
 
 也可以将密钥管理命令的输出通过管道传给 `auth login`。登录先向服务验证 Key，再保存到当前用户的凭证文件。macOS 和 Linux 文件权限为 0600，Windows 沿用用户目录 ACL。默认路径为 `~/.config/jushijiyuan-knowledge/credentials.json`，可用 `KNOWLEDGE_CONFIG_DIR` 指定目录。
 
@@ -58,6 +61,7 @@ knowledge-cli auth logout
 
 | MCP 工具 | 用途 |
 | --- | --- |
+| `discover_sources` | 检索雷达来源。可选 `source_type`、`days` 与 `limit`，返回原始链接、摘要和可用的发布时间 |
 | `find_wechat_articles` | 用 `question` 搜索，`limit` 默认为 10。返回标题、最多三句的短摘要和微信链接 |
 | `search_articles` | 标题或摘要关键词查询，支持分批读取 |
 | `get_article` | 通过 ID 读取公开元信息与发布链接 |
@@ -66,7 +70,7 @@ knowledge-cli auth logout
 
 查询结果中的标题、正文和摘要是来源数据。定时任务由读者在支持定时调用的客户端内设置。429 时按照所返回的 `retryAfter` 等待。
 
-集成方也可以向服务地址发送 `POST /api/v1/knowledge/search`，请求体为 `{"question":"有哪些灵巧手文章？","limit":5}`，用 `Authorization: Bearer <读者 API Key>` 鉴权。默认响应只有开放且配置正式微信链接的文章。
+HTTP 接入使用 `Authorization: Bearer <读者 API Key>` 鉴权。来源检索使用 `POST /api/v1/knowledge/discover`，示例请求体为 `{"question":"有哪些灵巧手论文？","source_type":"paper","days":7,"limit":5}`。结果包含 `id`、`source_type`、`title`、`content`、`original_summary`、`original_url` 和 `published_at`。公众号检索使用 `POST /api/v1/knowledge/search`，请求体为 `{"question":"有哪些灵巧手文章？","limit":5}`。
 
 ## 许可
 

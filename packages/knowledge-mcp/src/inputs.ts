@@ -16,3 +16,8 @@ export const readerSearchInput = z.object({
   question: z.string().trim().min(1).refine(value => Array.from(value).length <= 200),
   limit: z.number().int().min(1).max(10).default(10),
 }).strict();
+
+export const discoverInput = readerSearchInput.extend({
+  source_type: z.enum(['paper', 'video', 'web']).optional().describe('Optional source type filter.'),
+  days: z.number().int().min(1).max(365).optional().describe('Optional lookback in days.'),
+});

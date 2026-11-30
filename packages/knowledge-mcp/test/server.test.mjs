@@ -13,12 +13,12 @@ async function connect(fetchImpl, extra = {}) {
   return { client, close: async () => { await client.close(); await server.close(); } };
 }
 const json = body => new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });
-test('five read-only tools call bounded API routes with defaults and bearer key', async () => {
+test('six read-only tools call bounded API routes with defaults and bearer key', async () => {
   const calls = [];
   const session = await connect(async (url, init) => { calls.push([String(url), init]); return json({ article: 'source' }); });
   try {
     const tools = (await session.client.listTools()).tools;
-    assert.deepEqual(tools.map(t => t.name).sort(), ['find_wechat_articles','get_article','get_usage','read_article','search_articles']);
+    assert.deepEqual(tools.map(t => t.name).sort(), ['discover_sources','find_wechat_articles','get_article','get_usage','read_article','search_articles']);
     assert.ok(tools.every(t => t.annotations.readOnlyHint === true));
     for (const [name,args] of [['find_wechat_articles',{question:'请问有哪些机器人文章'}],['search_articles',{q:'机器人'}],['get_article',{id:'abc'}],['read_article',{id:'abc'}],['get_usage',{}]]) {
       const result = await session.client.callTool({name,arguments:args});
@@ -40,6 +40,44 @@ test('five read-only tools call bounded API routes with defaults and bearer key'
     })).isError, true);
     assert.equal(calls.length,5);
   } finally { await session.close(); }
+});
+test('discover_sources relays bounded discovery filters and preserves original source fields', async () => {
+  const item = {
+    id: 'radar-1', source_type: 'video', title: '抓取演示', content: '原文节选',
+    original_summary: '', original_url: 'https://example.com/video', published_at: null,
+  };
+  const calls = [];
+  const { client, close } = await connect(async (url, init) => {
+    calls.push({ url: String(url), method: init.method, body: JSON.parse(init.body) });
+    assert.equal(init.headers.Authorization, 'Bearer ' + key);
+    return json({ items: [item], search_mode: 'keyword' });
+  });
+  const call = args => client.callTool({ name: 'discover_sources', arguments: args });
+  try {
+    for (const args of [{ question: '抓取' }, { question: '抓取', limit: 2, source_type: 'video', days: 365 }]) {
+      const result = await call(args);
+      assert.equal(result.isError, undefined);
+      assert.deepEqual(JSON.parse(result.content[0].text), { items: [item], search_mode: 'keyword' });
+    }
+    assert.deepEqual(calls, [
+      { url: 'https://knowledge.example/api/v1/knowledge/discover',
+        method: 'POST', body: { question: '抓取', limit: 10 } },
+      { url: 'https://knowledge.example/api/v1/knowledge/discover',
+        method: 'POST', body: { question: '抓取', limit: 2, source_type: 'video', days: 365 } },
+    ]);
+    for (const args of [
+      { question: ' ' },
+      { question: 'x'.repeat(201) },
+      { question: '抓取', limit: 11 },
+      { question: '抓取', source_type: 'wechat' },
+      { question: '抓取', days: 0 },
+      { question: '抓取', days: '7' },
+      { question: '抓取', identity: 'admin' },
+    ]) {
+      assert.equal((await call(args)).isError, true);
+    }
+    assert.equal(calls.length, 2);
+  } finally { await close(); }
 });
 test('configuration rejects unsafe URLs and accepts explicit loopback HTTP', () => {
   for (const baseUrl of ['http://example.com','https://user:pass@example.com','https://example.com?q=x','https://example.com#x','file:///tmp/x']) {
@@ -83,7 +121,7 @@ test('stdio entrypoint speaks MCP against local HTTP without logging secrets', a
   const client = new Client({name:'stdio-test',version:'1'});
   try {
     await client.connect(transport);
-    assert.equal((await client.listTools()).tools.length,5);
+    assert.equal((await client.listTools()).tools.length,6);
     const result=await client.callTool({name:'get_usage',arguments:{}});
     assert.deepEqual(JSON.parse(result.content[0].text),{remaining:7});
     assert.equal(stderr,'');
