@@ -1,0 +1,34 @@
+{
+  "name": "@jushijiyuan/knowledge-mcp",
+  "version": "0.2.0",
+  "description": "Read-only CLI and MCP client for the 具身纪元 article knowledge service",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "knowledge-mcp": "dist/cli.js",
+    "knowledge-cli": "dist/command.js"
+  },
+  "exports": "./dist/server.js",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "skills"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3"
+  }
+}
