@@ -10,7 +10,7 @@ const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint
 export function createKnowledgeServer(options: KnowledgeOptions): McpServer {
   if (!options.apiKey) throw new Error('Set KNOWLEDGE_API_KEY.');
   const client = createKnowledgeClient(options);
-  const server = new McpServer({ name: 'jushijiyuan-knowledge', version: '0.2.0' });
+  const server = new McpServer({ name: 'jushijiyuan-knowledge', version: '0.3.0' });
   const result = (body: unknown, isError = false) => ({
     content: [{ type: 'text' as const, text: JSON.stringify(body) }],
     ...(isError ? { isError: true } : {}),

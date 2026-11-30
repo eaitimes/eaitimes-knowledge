@@ -1,12 +1,11 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
-import { browserLogin } from './browser.js';
 import { ApiError, createKnowledgeClient, parseBaseUrl } from './client.js';
-import { clearProfile, loadProfile, resolveProfile, saveProfile, type Profile } from './credentials.js';
+import { clearProfile, resolveProfile, saveProfile, type Profile } from './credentials.js';
 import { articleId, readInput, readerSearchInput } from './inputs.js';
 
-const help = `knowledge-cli auth login --api-url URL [--api-key-stdin | --no-browser]
+const help = `knowledge-cli auth login --api-url URL --api-key-stdin
 knowledge-cli auth status
 knowledge-cli auth logout
 knowledge-cli search QUESTION [--limit N]
@@ -29,45 +28,28 @@ function asInteger(value?: string): number | undefined {
 
 async function login(args: string[]) {
   const { values } = parseArgs({ args, options: {
-    'api-url': { type: 'string' }, 'api-key-stdin': { type: 'boolean' }, 'no-browser': { type: 'boolean' },
+    'api-url': { type: 'string' }, 'api-key-stdin': { type: 'boolean' },
   } });
+  if (!values['api-key-stdin'] || process.stdin.isTTY) {
+    throw new Error('Pipe an API Key on stdin and pass --api-key-stdin.');
+  }
   const baseUrl = parseBaseUrl(values['api-url'] ?? process.env.KNOWLEDGE_API_URL ?? '').href;
-  const method = values['api-key-stdin'] ? 'api_key' : 'feishu';
-  if (values['api-key-stdin'] && values['no-browser']) throw invalid();
-  let apiKey: string;
-  if (method === 'api_key') {
-    if (process.stdin.isTTY) throw new Error('Supply the API Key on stdin from your secret store.');
-    let input = '';
-    for await (const chunk of process.stdin) {
-      input += String(chunk);
-      if (input.length > 260) throw new Error('Invalid knowledge credential.');
-    }
-    apiKey = input.trim();
-    if (!apiKey) throw new Error('Credential required.');
-  } else {
-    apiKey = await browserLogin(baseUrl, !values['no-browser']);
+  let input = '';
+  for await (const chunk of process.stdin) {
+    input += String(chunk);
+    if (input.length > 260) throw new Error('Invalid knowledge credential.');
   }
+  const apiKey = input.trim();
+  if (!apiKey) throw new Error('An API Key is required on stdin.');
+
   const client = createKnowledgeClient({ baseUrl, apiKey });
-  try {
-    if (method === 'api_key') await client.get('/usage');
-    await saveProfile({ baseUrl, apiKey, method });
-  } catch (error) {
-    if (method === 'feishu') await client.post('/auth/logout').catch(() => {});
-    throw error;
-  }
-  return { authenticated: true, method };
+  await client.get('/usage');
+  await saveProfile({ baseUrl, apiKey, method: 'api_key' });
+  return { authenticated: true, method: 'api_key' };
 }
 
 async function logout() {
-  const profile = await loadProfile().catch(() => undefined);
   await clearProfile();
-  if (profile?.method === 'feishu') {
-    try {
-      await createKnowledgeClient(profile).post('/auth/logout');
-    } catch {
-      throw new Error('Local credentials cleared. Remote session revocation failed; it expires within 8 hours.');
-    }
-  }
   return { loggedOut: true };
 }
 

@@ -1,6 +1,6 @@
 {
   "name": "@jushijiyuan/knowledge-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Read-only CLI and MCP client for the 具身纪元 article knowledge service",
   "type": "module",
   "license": "MIT",
@@ -19,7 +19,7 @@
     "skills"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node -e \"require('node:fs').rmSync('dist', { force: true, recursive: true })\" && tsc -p tsconfig.json",
     "test": "npm run build && node --test test/*.test.mjs",
     "prepack": "npm run build"
   },

@@ -4,20 +4,25 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
 
-const StoredProfile = z.object({
+const ApiKeyProfile = z.object({
   baseUrl: z.string(),
   apiKey: z.string(),
-  method: z.enum(['api_key', 'feishu']),
+  method: z.literal('api_key'),
 }).strict();
 
-export type Profile = z.infer<typeof StoredProfile>;
+const StoredProfile = z.discriminatedUnion('method', [
+  ApiKeyProfile,
+  ApiKeyProfile.extend({ method: z.literal('feishu') }),
+]);
+
+export type Profile = z.infer<typeof ApiKeyProfile>;
 
 function paths() {
   const dir = process.env.KNOWLEDGE_CONFIG_DIR || join(homedir(), '.config', 'jushijiyuan-knowledge');
   return { dir, file: join(dir, 'credentials.json') };
 }
 
-export async function loadProfile(): Promise<Profile | undefined> {
+async function loadProfile(): Promise<z.infer<typeof StoredProfile> | undefined> {
   const { file } = paths();
   try {
     const info = await lstat(file);
@@ -37,6 +42,9 @@ export async function resolveProfile(): Promise<Profile> {
   if (apiKey) throw new Error('Set KNOWLEDGE_API_URL with KNOWLEDGE_API_KEY.');
   const profile = await loadProfile();
   if (!profile) throw new Error('Run auth login or set KNOWLEDGE_API_URL and KNOWLEDGE_API_KEY.');
+  if (profile.method !== 'api_key') {
+    throw new Error('This saved session is obsolete. Run auth logout and sign in with an API Key.');
+  }
   if (baseUrl && new URL(baseUrl).href.replace(/\/+$/, '') !== new URL(profile.baseUrl).href.replace(/\/+$/, '')) {
     throw new Error('KNOWLEDGE_API_URL differs from the saved service. Run auth login for that service.');
   }

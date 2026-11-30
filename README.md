@@ -15,7 +15,7 @@ git clone https://github.com/eaitimes/eaitimes-knowledge.git
 cd eaitimes-knowledge/packages/knowledge-mcp
 npm ci
 npm pack
-npm install -g ./jushijiyuan-knowledge-mcp-0.2.0.tgz
+npm install -g ./jushijiyuan-knowledge-mcp-0.3.0.tgz
 knowledge-cli --help
 ```
 
@@ -23,15 +23,7 @@ knowledge-cli --help
 
 ## 2. 登录并试搜
 
-向运营方获取 **知识库服务地址**，以及**读者 API Key**，或请运营方为你的**飞书账号**开通访问。下面的 `https://knowledge.example.com` 是示例，请替换成实际地址。
-
-**飞书登录**会打开浏览器。登录后，同一系统用户运行的 MCP 客户端可直接使用这次登录。
-
-```sh
-knowledge-cli auth login --api-url https://knowledge.example.com
-```
-
-**API Key 登录**适合脚本和定时任务。macOS 或 Linux 用户可在终端隐藏输入并保存凭证：
+请联系运营方开通读者账号，获取 **知识库服务地址** 和 **读者 API Key**。将示例地址 `https://knowledge.example.com` 换成运营方提供的地址。macOS 或 Linux 用户可以在终端隐藏输入并保存凭证。
 
 ```sh
 read -r -s KNOWLEDGE_READER_KEY
@@ -112,6 +104,6 @@ curl -fsS "${KNOWLEDGE_API_URL%/}/api/v1/knowledge/search" \
   -d '{"question":"有哪些讲灵巧手触觉的文章？","limit":3}'
 ```
 
-搜索结果限定为已开放、已绑定正式微信链接的文章。结果为空时，可以换成更具体的关键词。收到 `401` 时先运行 `knowledge-cli auth status` 检查凭证。飞书会话有效期为 8 小时，重新登录后可重启 MCP 客户端。收到 `429` 时按返回的重试时间等待。
+搜索结果限定为已开放、已绑定正式微信链接的文章。结果为空时，可以换成更具体的关键词。收到 `401` 时先运行 `knowledge-cli auth status` 检查凭证。旧版浏览器登录用户需向运营方领取读者 API Key，重新登录后重启 MCP 客户端。收到 `429` 时按返回的重试时间等待。
 
-[部署与运维说明](docs/deployment.md) · [CLI 与 MCP 命令参考](packages/knowledge-mcp/README.md)
+API 服务由运营方单独部署和管理。客户端参数和凭证保存位置见 [CLI 与 MCP 命令参考](packages/knowledge-mcp/README.md)。

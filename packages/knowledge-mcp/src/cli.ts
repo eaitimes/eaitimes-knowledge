@@ -7,6 +7,6 @@ try {
   const server = createKnowledgeServer(await resolveProfile());
   await server.connect(new StdioServerTransport());
 } catch {
-  console.error('Knowledge MCP startup failed. Run knowledge-cli auth login or check KNOWLEDGE_API_URL and KNOWLEDGE_API_KEY.');
+  console.error('Knowledge MCP startup failed. Run knowledge-cli auth login with an API Key or check KNOWLEDGE_API_URL and KNOWLEDGE_API_KEY.');
   process.exitCode = 1;
 }
