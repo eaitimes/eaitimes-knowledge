@@ -3,7 +3,7 @@ set -eu
 
 install_cli() {
   releases=https://github.com/eaitimes/eaitimes-knowledge/releases
-  latest=$(curl -fsSIL --retry 3 -o /dev/null -w '%{url_effective}' "$releases/latest")
+  latest=$(curl -fsSIL --retry 3 -o /dev/null -w '%{url_effective}' "$releases/latest?install_check=$(date +%s)")
   version=${latest##*/}
   if ! printf '%s\n' "$version" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
     echo 'Could not determine the latest CLI release.' >&2; return 1
