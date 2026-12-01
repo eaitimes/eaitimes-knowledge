@@ -1,0 +1,117 @@
+name: Publish Knowledge CLI v0.4.1
+on:
+  push:
+    branches: [release/knowledge-cli-v0.4.1-build2]
+concurrency:
+  group: publish-knowledge-cli-v0.4.1
+  cancel-in-progress: false
+permissions:
+  contents: read
+env:
+  NODE_VERSION: '26.14.0'
+  SOURCE_SHA: 0aef727f85f0d796de7fa2061cbc198b8e6dbb6c
+jobs:
+  binary:
+    name: Build and test ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15, platform: macos-arm64 }
+          - { runner: macos-15-intel, platform: macos-x64 }
+          - { runner: ubuntu-22.04, platform: linux-x64 }
+          - { runner: ubuntu-24.04-arm, platform: linux-arm64 }
+          - { runner: windows-2025, platform: windows-x64 }
+          - { runner: windows-11-arm, platform: windows-arm64 }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          architecture: ${{ endsWith(matrix.platform, 'arm64') && 'arm64' || 'x64' }}
+      - name: Build and verify the archive
+        working-directory: packages/knowledge-mcp
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$SOURCE_SHA"
+          expected_arch="${PLATFORM##*-}"
+          test "$(node -p 'process.arch')" = "$expected_arch"
+          npm ci --no-audit --no-fund
+          npm test 2>&1 | tee "$RUNNER_TEMP/tests.log" || {
+            while IFS= read -r line; do echo "::error::$line"; done < <(tail -45 "$RUNNER_TEMP/tests.log")
+            exit 1
+          }
+
+          mkdir -p build-sea/release build-sea/extracted
+          npm exec --yes --package=esbuild@0.28.2 -- esbuild src/command.ts \
+            --bundle --platform=node --format=esm --target=node26 --legal-comments=inline \
+            --banner:js='import { createRequire } from "node:module"; const require = createRequire(import.meta.url);' \
+            --outfile=build-sea/cli.mjs
+          binary=knowledge-cli
+          if [[ "$RUNNER_OS" == Windows ]]; then binary=knowledge-cli.exe; fi
+          cat > build-sea/sea.json <<JSON
+          {"main":"build-sea/cli.mjs","mainFormat":"module","output":"build-sea/release/$binary","disableExperimentalSEAWarning":true}
+          JSON
+          node --build-sea build-sea/sea.json
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            codesign --force --sign - "build-sea/release/$binary"
+            codesign --verify "build-sea/release/$binary"
+          fi
+
+          cp LICENSE build-sea/release/LICENSE
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/nodejs/node/v$NODE_VERSION/LICENSE" -o build-sea/release/LICENSE-Node.js
+          find node_modules -type f \( -iname license -o -iname 'license.*' -o -iname copying -o -iname notice \) -print0 |
+            while IFS= read -r -d '' license; do
+              printf '\n--- %s ---\n' "$license"
+              cat "$license"
+            done > build-sea/release/THIRD-PARTY-LICENSES.txt
+          archive="knowledge-cli-v0.4.1-$PLATFORM"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            archive="$archive.zip"
+            (cd build-sea/release && python -m zipfile -c "../$archive" ./*)
+            python -m zipfile -e "build-sea/$archive" build-sea/extracted
+          else
+            archive="$archive.tar.gz"
+            tar -czf "build-sea/$archive" -C build-sea/release "$binary" LICENSE LICENSE-Node.js THIRD-PARTY-LICENSES.txt
+            tar -xzf "build-sea/$archive" -C build-sea/extracted
+          fi
+          node ../../.github/release/smoke.mjs "build-sea/extracted/$binary" .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ matrix.platform }}
+          path: packages/knowledge-mcp/build-sea/knowledge-cli-v0.4.1-*
+          if-no-files-found: error
+  release:
+    needs: binary
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Publish tested binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (cd release-assets && sha256sum knowledge-cli-v0.4.1-* > SHA256SUMS.txt)
+          test "$(wc -l < release-assets/SHA256SUMS.txt)" -eq 6
+          (cd release-assets && sha256sum --check SHA256SUMS.txt)
+          gh release create v0.4.1 release-assets/* --target "$SOURCE_SHA" \
+            --title "Knowledge CLI v0.4.1" --notes-file .github/release/notes.md --latest
