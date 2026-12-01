@@ -17,16 +17,21 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Install from GitHub and update the existing executable
-        shell: ${{ matrix.shell }}
+        shell: pwsh
+        env:
+          TEST_SHELL: ${{ matrix.shell }}
         run: |
-          $ErrorActionPreference = 'Stop'
-          $url = "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_SHA/scripts/install.ps1"
-          irm $url | iex
-          $exe = (Get-Command knowledge-cli -CommandType Application).Source
-          if ($exe -ne "$env:LOCALAPPDATA\Programs\knowledge-cli\knowledge-cli.exe") { throw "Unexpected installation path: $exe" }
-          $hash = (Get-FileHash $exe).Hash
-          [IO.File]::WriteAllText($exe, 'outdated executable')
-          irm $url | iex
-          if ((Get-FileHash $exe).Hash -ne $hash) { throw 'Update failed to restore the executable.' }
-          knowledge-cli --help
-          if ($LASTEXITCODE -ne 0) { throw 'Installed CLI failed.' }
+          & $env:TEST_SHELL -NoProfile -Command {
+            $ErrorActionPreference = 'Stop'
+            $url = "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_SHA/scripts/install.ps1"
+            irm $url | iex
+            $exe = (Get-Command knowledge-cli -CommandType Application).Source
+            if ($exe -ne "$env:LOCALAPPDATA\Programs\knowledge-cli\knowledge-cli.exe") { throw "Unexpected installation path: $exe" }
+            $hash = (Get-FileHash $exe).Hash
+            [IO.File]::WriteAllText($exe, 'outdated executable')
+            irm $url | iex
+            if ((Get-FileHash $exe).Hash -ne $hash) { throw 'Update failed to restore the executable.' }
+            knowledge-cli --help
+            if ($LASTEXITCODE -ne 0) { throw 'Installed CLI failed.' }
+          }
+          exit $LASTEXITCODE
