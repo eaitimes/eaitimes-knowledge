@@ -4,6 +4,8 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
 
+export const DEFAULT_API_URL = 'https://jsjy-api.weiyalong.top';
+
 const ApiKeyProfile = z.object({
   baseUrl: z.string(),
   apiKey: z.string(),
@@ -38,10 +40,9 @@ async function loadProfile(): Promise<z.infer<typeof StoredProfile> | undefined>
 
 export async function resolveProfile(): Promise<Profile> {
   const { KNOWLEDGE_API_URL: baseUrl, KNOWLEDGE_API_KEY: apiKey } = process.env;
-  if (apiKey && baseUrl) return { baseUrl, apiKey, method: 'api_key' };
-  if (apiKey) throw new Error('Set KNOWLEDGE_API_URL with KNOWLEDGE_API_KEY.');
+  if (apiKey) return { baseUrl: baseUrl ?? DEFAULT_API_URL, apiKey, method: 'api_key' };
   const profile = await loadProfile();
-  if (!profile) throw new Error('Run auth login or set KNOWLEDGE_API_URL and KNOWLEDGE_API_KEY.');
+  if (!profile) throw new Error('Run auth login or set KNOWLEDGE_API_KEY.');
   if (profile.method !== 'api_key') {
     throw new Error('This saved session is obsolete. Run auth logout and sign in with an API Key.');
   }

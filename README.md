@@ -10,32 +10,32 @@
 
 ## 1. 安装客户端
 
-在运行 AI 工具的电脑上安装 **Node.js 22 或更新版本**，然后从本仓库构建 npm 安装包。
+**macOS 或 Linux** 在终端执行以下命令。安装脚本自动选择 x64 或 ARM64 压缩包，校验 SHA-256，并将自带运行时的 CLI 安装到 `~/.local/bin`。
 
 ```sh
-git clone https://github.com/eaitimes/eaitimes-knowledge.git
-cd eaitimes-knowledge/packages/knowledge-mcp
-npm ci
-npm pack
-npm install -g ./jushijiyuan-knowledge-mcp-0.4.0.tgz
+curl -fsSL https://raw.githubusercontent.com/eaitimes/eaitimes-knowledge/v0.4.1/scripts/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
 knowledge-cli --help
 ```
 
-如果已拿到维护者提供的 `.tgz`，可以直接执行最后两行。当前通过源码和安装包分发。
+如果新终端找不到命令，把上面的 `export PATH` 加入 shell 启动文件。也可以用 `KNOWLEDGE_INSTALL_DIR` 指定安装目录。
+
+**Windows** 用户从 [GitHub Release](https://github.com/eaitimes/eaitimes-knowledge/releases/tag/v0.4.1) 下载对应架构的 ZIP，解压后在 PowerShell 中运行 `.\knowledge-cli.exe --help`。Linux 构建适用于使用 glibc 的发行版。
+
+从源码构建需要 Node.js 22 或更新版本。步骤见 [CLI 与 MCP 命令参考](packages/knowledge-mcp/README.md)。
 
 ## 2. 登录并试搜
 
-请联系运营方开通读者账号，获取 **知识库服务地址** 和 **读者 API Key**。将示例地址 `https://knowledge.example.com` 换成运营方提供的地址。macOS 或 Linux 用户可以在终端隐藏输入并保存凭证。
+请联系运营方开通读者账号，获取 **读者 API Key**。CLI 默认连接 `https://jsjy-api.weiyalong.top`，登录其他服务可指定 `--api-url URL`。macOS 或 Linux 用户可以在终端隐藏输入并保存凭证。
 
 ```sh
 read -r -s KNOWLEDGE_READER_KEY
 printf '\n'
-printf '%s\n' "$KNOWLEDGE_READER_KEY" | knowledge-cli auth login \
-  --api-url https://knowledge.example.com --api-key-stdin
+printf '%s\n' "$KNOWLEDGE_READER_KEY" | knowledge-cli auth login --api-key-stdin
 unset KNOWLEDGE_READER_KEY
 ```
 
-运行第一行后输入 Key，再按回车。自动化环境可以通过秘密管理配置 `KNOWLEDGE_API_URL` 和 `KNOWLEDGE_API_KEY`。用户凭证请保存在本机或秘密管理器中。
+运行第一行后输入 Key，再按回车。自动化环境可以通过秘密管理配置 `KNOWLEDGE_API_KEY`，需要自定义地址时再设置 `KNOWLEDGE_API_URL`。用户凭证请保存在本机或秘密管理器中。
 
 ```sh
 knowledge-cli auth status
@@ -102,7 +102,7 @@ claude mcp list
 - **支持 HTTP 请求的工作流或自建 AI** 可以调用下方读者 API。当前 MCP 使用本地 stdio。只接受远程 MCP URL 的客户端需要另外部署协议桥接。
 
 ```sh
-curl -fsS "${KNOWLEDGE_API_URL%/}/api/v1/knowledge/discover" \
+curl -fsS "${KNOWLEDGE_API_URL:-https://jsjy-api.weiyalong.top}/api/v1/knowledge/discover" \
   -H "Authorization: Bearer ${KNOWLEDGE_API_KEY}" \
   -H 'Content-Type: application/json' \
   -d '{"question":"灵巧手触觉","source_type":"paper","days":7,"limit":3}'

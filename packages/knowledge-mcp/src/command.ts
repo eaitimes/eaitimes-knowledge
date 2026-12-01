@@ -2,10 +2,10 @@
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import { ApiError, createKnowledgeClient, parseBaseUrl } from './client.js';
-import { clearProfile, resolveProfile, saveProfile, type Profile } from './credentials.js';
+import { DEFAULT_API_URL, clearProfile, resolveProfile, saveProfile, type Profile } from './credentials.js';
 import { articleId, discoverInput, readInput, readerSearchInput } from './inputs.js';
 
-const help = `knowledge-cli auth login --api-url URL --api-key-stdin
+const help = `knowledge-cli auth login [--api-url URL] --api-key-stdin
 knowledge-cli auth status
 knowledge-cli auth logout
 knowledge-cli search QUESTION [--limit N]
@@ -16,7 +16,7 @@ knowledge-cli article links ID
 knowledge-cli usage
 knowledge-cli mcp
 
-Query commands emit JSON. For scripts and MCP, set KNOWLEDGE_API_URL and KNOWLEDGE_API_KEY together.`;
+Query commands emit JSON. For scripts and MCP, set KNOWLEDGE_API_KEY. Override the default API (${DEFAULT_API_URL}) with KNOWLEDGE_API_URL.`;
 
 const paging = { limit: { type: 'string' }, offset: { type: 'string' } } as const;
 const invalid = () => new Error('Invalid arguments. Run knowledge-cli --help.');
@@ -34,7 +34,7 @@ async function login(args: string[]) {
   if (!values['api-key-stdin'] || process.stdin.isTTY) {
     throw new Error('Pipe an API Key on stdin and pass --api-key-stdin.');
   }
-  const baseUrl = parseBaseUrl(values['api-url'] ?? process.env.KNOWLEDGE_API_URL ?? '').href;
+  const baseUrl = parseBaseUrl(values['api-url'] ?? process.env.KNOWLEDGE_API_URL ?? DEFAULT_API_URL).href;
   let input = '';
   for await (const chunk of process.stdin) {
     input += String(chunk);

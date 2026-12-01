@@ -7,7 +7,7 @@
 需要 Node.js 22 或更新版本。使用项目提供的安装包。
 
 ```sh
-npm install -g ./jushijiyuan-knowledge-mcp-0.4.0.tgz
+npm install -g ./jushijiyuan-knowledge-mcp-0.4.1.tgz
 knowledge-cli --help
 ```
 
@@ -15,13 +15,12 @@ knowledge-cli --help
 
 ## 登录和查询
 
-联系运营方开通读者账号并获取服务地址与 API Key。下列命令用标准输入传递 Key。将 `https://knowledge.example.com` 替换成实际地址。
+联系运营方开通读者账号并获取 API Key。下列命令通过标准输入传递 Key，默认连接 `https://jsjy-api.weiyalong.top`。登录其他服务可指定 `--api-url URL`。
 
 ```sh
 read -r -s KNOWLEDGE_READER_KEY
 printf '\n'
-printf '%s\n' "$KNOWLEDGE_READER_KEY" | knowledge-cli auth login \
-  --api-url https://knowledge.example.com --api-key-stdin
+printf '%s\n' "$KNOWLEDGE_READER_KEY" | knowledge-cli auth login --api-key-stdin
 unset KNOWLEDGE_READER_KEY
 
 knowledge-cli auth status
@@ -57,7 +56,7 @@ knowledge-cli auth logout
 }
 ```
 
-在服务器或定时执行环境中，用客户端支持的秘密注入方式配置 `KNOWLEDGE_API_URL` 和 `KNOWLEDGE_API_KEY`。已有的 `knowledge-mcp` 命令也能启动同一服务。需要提示词 Skill 的客户端可安装 [jushijiyuan-knowledge](./skills/jushijiyuan-knowledge/SKILL.md)。
+在服务器或定时执行环境中，用客户端支持的秘密注入方式配置 `KNOWLEDGE_API_KEY`，需要自定义地址时再设置 `KNOWLEDGE_API_URL`。已有的 `knowledge-mcp` 命令也能启动同一服务。需要提示词 Skill 的客户端可安装 [jushijiyuan-knowledge](./skills/jushijiyuan-knowledge/SKILL.md)。
 
 | MCP 工具 | 用途 |
 | --- | --- |

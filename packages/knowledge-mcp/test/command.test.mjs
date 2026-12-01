@@ -151,3 +151,28 @@ test('auth login requires a piped API Key and rejects credential arguments witho
     return true;
   });
 });
+
+test('login and environment-only usage use the public API by default', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'knowledge-default-'));
+  const mock = join(dir, 'fetch.mjs');
+  const env = { KNOWLEDGE_CONFIG_DIR: dir };
+  try {
+    await writeFile(mock, `
+      globalThis.fetch = async url => {
+        if (url.href !== 'https://jsjy-api.weiyalong.top/api/v1/knowledge/usage') throw Error();
+        return Response.json({ ok: true });
+      };
+    `);
+    const args = ['--import', mock, path];
+    const login = run(process.execPath, [...args, 'auth', 'login', '--api-key-stdin'], { env });
+    login.child.stdin.end('test-key');
+    assert.equal(JSON.parse((await login).stdout).authenticated, true);
+    await rm(join(dir, 'credentials.json'));
+    const usage = await run(process.execPath, [...args, 'usage'], {
+      env: { ...env, KNOWLEDGE_API_KEY: 'test-key' },
+    });
+    assert.deepEqual(JSON.parse(usage.stdout), { ok: true });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
