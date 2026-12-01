@@ -25,7 +25,13 @@ knowledge-cli --help
 
 如果新终端找不到命令，把上面的 `export PATH` 加入 shell 启动文件。也可以用 `KNOWLEDGE_INSTALL_DIR` 指定安装目录。
 
-**Windows** 用户从 [GitHub Release](https://github.com/eaitimes/eaitimes-knowledge/releases/latest) 下载对应架构的 ZIP，解压后在 PowerShell 中运行 `.\knowledge-cli.exe --help`。Linux 构建适用于使用 glibc 的发行版。
+**Windows PowerShell** 首次安装和以后更新都运行以下命令。脚本会选择 x64 或 ARM64 包，校验 SHA-256，将 CLI 安装到 `%LOCALAPPDATA%\Programs\knowledge-cli`，并将该目录加入当前终端和用户的 PATH。安装后可直接运行 `knowledge-cli --help`。
+
+```powershell
+irm https://raw.githubusercontent.com/eaitimes/eaitimes-knowledge/main/scripts/install.ps1 | iex
+```
+
+也可以从 [GitHub Release](https://github.com/eaitimes/eaitimes-knowledge/releases/latest) 手动下载。Linux 构建适用于使用 glibc 的发行版。
 
 从源码构建需要 Node.js 22 或更新版本。步骤见 [CLI 与 MCP 命令参考](packages/knowledge-mcp/README.md)。
 
