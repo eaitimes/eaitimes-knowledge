@@ -2,7 +2,12 @@
 set -eu
 
 install_cli() {
-  version=v0.4.1
+  releases=https://github.com/eaitimes/eaitimes-knowledge/releases
+  latest=$(curl -fsSIL --retry 3 -o /dev/null -w '%{url_effective}' "$releases/latest")
+  version=${latest##*/}
+  if ! printf '%s\n' "$version" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+    echo 'Could not determine the latest CLI release.' >&2; return 1
+  fi
   case "$(uname -s)" in
     Darwin) platform=macos ;;
     Linux) platform=linux ;;
@@ -14,7 +19,7 @@ install_cli() {
     *) echo 'Unsupported CPU architecture.' >&2; return 1 ;;
   esac
   archive="knowledge-cli-$version-$platform-$arch.tar.gz"
-  base="https://github.com/eaitimes/eaitimes-knowledge/releases/download/$version"
+  base="$releases/download/$version"
   destination=${KNOWLEDGE_INSTALL_DIR:-"$HOME/.local/bin"}
   tmp=$(mktemp -d)
   staged=''

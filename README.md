@@ -8,19 +8,24 @@
 >
 > 查找具身纪元公众号讲灵巧手的文章，给我标题和微信阅读链接。
 
-## 1. 安装客户端
+## 1. 安装或更新客户端
 
-**macOS 或 Linux** 在终端执行以下命令。安装脚本自动选择 x64 或 ARM64 压缩包，校验 SHA-256，并将自带运行时的 CLI 安装到 `~/.local/bin`。
+**macOS 或 Linux** 首次安装和以后更新都运行同一条命令，自动获取 GitHub 最新正式版并保留登录配置。安装脚本自动选择 x64 或 ARM64 压缩包，校验 SHA-256，并将自带运行时的 CLI 安装到 `~/.local/bin`。
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/eaitimes/eaitimes-knowledge/v0.4.1/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/eaitimes/eaitimes-knowledge/main/scripts/install.sh | sh
+```
+
+首次安装后可将安装目录加入当前终端的搜索路径并验证。
+
+```sh
 export PATH="$HOME/.local/bin:$PATH"
 knowledge-cli --help
 ```
 
 如果新终端找不到命令，把上面的 `export PATH` 加入 shell 启动文件。也可以用 `KNOWLEDGE_INSTALL_DIR` 指定安装目录。
 
-**Windows** 用户从 [GitHub Release](https://github.com/eaitimes/eaitimes-knowledge/releases/tag/v0.4.1) 下载对应架构的 ZIP，解压后在 PowerShell 中运行 `.\knowledge-cli.exe --help`。Linux 构建适用于使用 glibc 的发行版。
+**Windows** 用户从 [GitHub Release](https://github.com/eaitimes/eaitimes-knowledge/releases/latest) 下载对应架构的 ZIP，解压后在 PowerShell 中运行 `.\knowledge-cli.exe --help`。Linux 构建适用于使用 glibc 的发行版。
 
 从源码构建需要 Node.js 22 或更新版本。步骤见 [CLI 与 MCP 命令参考](packages/knowledge-mcp/README.md)。
 
