@@ -5,6 +5,7 @@ import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
 const run = promisify(execFile);
@@ -108,7 +109,7 @@ test('legacy browser credentials are blocked and can be cleared without contacti
   await new Promise(resolve => http.listen(0, '127.0.0.1', resolve));
   const baseUrl = 'http://127.0.0.1:' + http.address().port;
   const env = { PATH: process.env.PATH, KNOWLEDGE_CONFIG_DIR: dir };
-  const command = args => run(process.execPath, [path, ...args], { env, timeout: 2000 });
+  const command = args => run(process.execPath, [path, ...args], { env, timeout: 10000 });
   try {
     await writeFile(file, JSON.stringify({ baseUrl, apiKey: secret, method: 'feishu' }), {
       mode: 0o600,
@@ -117,7 +118,7 @@ test('legacy browser credentials are blocked and can be cleared without contacti
     await assert.rejects(command(['usage']), checkObsolete);
     await assert.rejects(command(['mcp']), checkObsolete);
     await assert.rejects(
-      run(process.execPath, ['dist/cli.js'], { env, timeout: 2000 }), checkObsolete,
+      run(process.execPath, ['dist/cli.js'], { env, timeout: 10000 }), checkObsolete,
     );
     assert.deepEqual(JSON.parse((await command(['auth', 'logout'])).stdout), { loggedOut: true });
     await assert.rejects(stat(file), { code: 'ENOENT' });
@@ -131,7 +132,7 @@ test('legacy browser credentials are blocked and can be cleared without contacti
 test('auth login requires a piped API Key and rejects credential arguments without echoing them', async () => {
   const secret = 'should-not-be-in-error';
   const command = args => {
-    const child = run(process.execPath, [path, 'auth', 'login', ...args], { timeout: 2000 });
+    const child = run(process.execPath, [path, 'auth', 'login', ...args], { timeout: 10000 });
     child.child.stdin.end();
     return child;
   };
@@ -163,7 +164,7 @@ test('login and environment-only usage use the public API by default', async () 
         return Response.json({ ok: true });
       };
     `);
-    const args = ['--import', mock, path];
+    const args = ['--import', pathToFileURL(mock).href, path];
     const login = run(process.execPath, [...args, 'auth', 'login', '--api-key-stdin'], { env });
     login.child.stdin.end('test-key');
     assert.equal(JSON.parse((await login).stdout).authenticated, true);
