@@ -10,7 +10,7 @@
 
 ![关注「具身纪元」微信公众号的二维码](assets/eaitimes-wechat.png)
 
-- **具身纪元知识库**希望帮助「具身纪元」的读者更方便地查找资料、持续跟进感兴趣的技术方向。你可以**联系我们申请读者 API Key**，开通后可以接入 Codex 等 AI 工具，用自然语言提问并获取具身纪元公众号文章，快速获取标题、摘要和原文链接。
+- **具身纪元知识库**希望帮助「具身纪元」的读者更方便地查找资料、持续跟进感兴趣的技术方向。你可以[申请读者 API Key](https://jsjy-api.weiyalong.top/apply/)，开通后可以接入 Codex 等 AI 工具，用自然语言提问并获取具身纪元公众号文章，快速获取标题、摘要和原文链接。
 - 如果你想长期跟踪某个方向，也可以在自己使用的自动化工具里**设置定时任务**，按天或按周调用知识库，获取我们的最新内容。
 
 ## 为什么要让 AI 检索公众号文章？
@@ -58,7 +58,7 @@ irm https://raw.githubusercontent.com/eaitimes/eaitimes-knowledge/main/scripts/i
 
 ### 2. 登录并试搜
 
-请联系运营方开通读者账号，获取 **读者 API Key**。CLI 默认连接 `https://jsjy-api.weiyalong.top`，登录其他服务可指定 `--api-url URL`。macOS 或 Linux 用户可以在终端隐藏输入并保存凭证。
+请先[申请读者 API Key](https://jsjy-api.weiyalong.top/apply/)。CLI 默认连接 `https://jsjy-api.weiyalong.top`，登录其他服务可指定 `--api-url URL`。macOS 或 Linux 用户可以在终端隐藏输入并保存凭证。
 
 ```sh
 read -r -s KNOWLEDGE_READER_KEY
@@ -140,7 +140,7 @@ curl -fsS "${KNOWLEDGE_API_URL:-https://jsjy-api.weiyalong.top}/api/v1/knowledge
   -d '{"question":"灵巧手触觉","source_type":"paper","days":7,"limit":3}'
 ```
 
-雷达结果包含标题、归档内容、原文摘要和原文链接。仅在来源提供摘要时填充 `original_summary`。`published_at` 为空时表示发布时间未知。公众号检索用 `POST /api/v1/knowledge/search`，结果包含已开放文章的正式微信链接。结果为空时，可以换成更具体的关键词。收到 `401` 时先运行 `knowledge-cli auth status` 检查凭证。旧版浏览器登录用户需向运营方领取读者 API Key，重新登录后重启 MCP 客户端。收到 `429` 时按返回的重试时间等待。
+雷达结果包含标题、归档内容、原文摘要和原文链接。仅在来源提供摘要时填充 `original_summary`。`published_at` 为空时表示发布时间未知。公众号检索用 `POST /api/v1/knowledge/search`，结果包含已开放文章的正式微信链接。结果为空时，可以换成更具体的关键词。收到 `401` 时先运行 `knowledge-cli auth status` 检查凭证。旧版浏览器登录用户需[申请读者 API Key](https://jsjy-api.weiyalong.top/apply/)，重新登录后重启 MCP 客户端。收到 `429` 时按返回的重试时间等待。
 
 API 服务由运营方单独部署和管理。客户端参数和凭证保存位置见 [CLI 与 MCP 命令参考](packages/knowledge-mcp/README.md)。
 
