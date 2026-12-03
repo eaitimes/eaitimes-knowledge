@@ -1,6 +1,27 @@
 # 具身纪元知识库
 
-让 AI 检索具身纪元公众号文章和内容雷达收录的论文、视频与网页。适用于 Codex、Claude Code、Cursor，以及能运行终端命令或发起 HTTP 请求的 AI 工具。
+## 从这里开始
+
+> 📚 本项目旨在**帮助「具身纪元」公众号的读者用自然语言向 AI 提问，检索公众号相关文章**，获取摘要和原文链接。无论是刚入门，想了解一个技术方向，还是已经有了具体问题，想追踪近期研究进展，都可以从一次搜索开始。**知识库支持接入 Codex 等 AI 工具，在聊天中直接查询。**
+
+英伟达研究员 Jim Fan 说：“我认为机器人领域的‘GPT-1’已经在 arXiv 上某个角落出现了，只是我们还不知道具体是哪一个。它可能是世界模型、强化学习、从人类视频中学习、从仿真到现实，也可能是从现实到仿真”。
+
+我们作为这个行业的见证者，希望将具身智能的前沿技术转化成通俗易懂的文字。让更多的朋友都能一起见证具身智能的 ChatGPT 时刻！
+
+![关注「具身纪元」微信公众号的二维码](assets/eaitimes-wechat.png)
+
+- **具身纪元知识库**希望帮助「具身纪元」的读者更方便地查找资料、持续跟进感兴趣的技术方向。你可以**联系我们申请读者 API Key**，开通后可以接入 Codex 等 AI 工具，用自然语言提问并获取具身纪元公众号文章，快速获取标题、摘要和原文链接。
+- 如果你想长期跟踪某个方向，也可以在自己使用的自动化工具里**设置定时任务**，按天或按周调用知识库，获取我们的最新内容。
+
+## 为什么要让 AI 检索公众号文章？
+
+我们希望能为读者提供**带着问题找文章，围绕一个方向持续跟进**的渠道。比如想了解「遥操作和第一视角视频分别能采集什么数据」，你可以在常用的 AI 工具里直接问，让它从具身纪元过去的访谈、论文解读和真机案例中找出相关文章，整理每篇的要点，再点回原文细读。
+
+如果您想实时关注我们最新更新，欢迎关注「具身纪元」公众号。
+
+## 如何使用具身纪元知识库？
+
+知识库支持检索具身纪元公众号文章和内容雷达收录的论文、视频与网页。适用于 Codex、Claude Code、Cursor，以及能运行终端命令或发起 HTTP 请求的 AI 工具。
 
 > **试着问 AI**
 >
@@ -8,7 +29,7 @@
 >
 > 查找具身纪元公众号讲灵巧手的文章，给我标题和微信阅读链接。
 
-## 1. 安装或更新客户端
+### 1. 安装或更新客户端
 
 **macOS 或 Linux** 首次安装和以后更新都运行同一条命令，自动获取 GitHub 最新正式版并保留登录配置。安装脚本自动选择 x64 或 ARM64 压缩包，校验 SHA-256，并将自带运行时的 CLI 安装到 `~/.local/bin`。
 
@@ -35,7 +56,7 @@ irm https://raw.githubusercontent.com/eaitimes/eaitimes-knowledge/main/scripts/i
 
 从源码构建需要 Node.js 22 或更新版本。步骤见 [CLI 与 MCP 命令参考](packages/knowledge-mcp/README.md)。
 
-## 2. 登录并试搜
+### 2. 登录并试搜
 
 请联系运营方开通读者账号，获取 **读者 API Key**。CLI 默认连接 `https://jsjy-api.weiyalong.top`，登录其他服务可指定 `--api-url URL`。macOS 或 Linux 用户可以在终端隐藏输入并保存凭证。
 
@@ -54,11 +75,11 @@ knowledge-cli discover '人形机器人灵巧手触觉' --source-type paper --da
 knowledge-cli search '有没有讲人形机器人灵巧手触觉的文章？' --limit 3
 ```
 
-## 3. 接入 AI 工具
+### 3. 接入 AI 工具
 
-选择你使用的客户端。配置后打开一个新会话，把开头的示例问题发给 AI。
+选择你使用的客户端。配置后打开一个新会话，把「试着问 AI」里的示例问题发给 AI。
 
-### Codex
+#### Codex
 
 在 macOS 或 Linux 终端添加 MCP。
 
@@ -67,7 +88,7 @@ codex mcp add jushijiyuan-knowledge -- "$(command -v knowledge-cli)" mcp
 codex mcp list
 ```
 
-### Claude Code
+#### Claude Code
 
 在 macOS 或 Linux 终端添加 MCP。
 
@@ -78,7 +99,7 @@ claude mcp list
 
 也可以在 Claude Code 内用 `/mcp` 查看连接状态。 [Claude Code 文档](https://code.claude.com/docs/en/mcp)
 
-### Cursor
+#### Cursor
 
 将下列配置合并到用户级 `~/.cursor/mcp.json` 的 `mcpServers` 中。 [Cursor 文档](https://cursor.com/docs/mcp)
 
@@ -96,7 +117,7 @@ claude mcp list
 
 其他支持 **本地 stdio MCP** 的客户端也可以使用命令 `knowledge-cli` 和参数 `mcp`。如果桌面应用找不到命令，用 `command -v knowledge-cli` 查看路径，再将 MCP 配置中的命令替换为该绝对路径。Windows 可以用 `where.exe knowledge-cli` 查看路径。
 
-### 让 AI 调用哪个工具
+#### 让 AI 调用哪个工具
 
 | 工具 | 用途 |
 | --- | --- |
@@ -107,7 +128,7 @@ claude mcp list
 | `search_articles` | 按标题或摘要做关键词检索，支持分页 |
 | `get_usage` | 查看当前账号的请求额度 |
 
-## 用终端、Skill 或 HTTP 接入
+### 用终端、Skill 或 HTTP 接入
 
 - **有终端工具的 AI** 可以执行 `knowledge-cli discover "你的问题"` 检索来源，或用 `knowledge-cli search "你的问题"` 查询公众号文章。支持 Skill 的客户端可以安装已有的 [具身纪元检索 Skill](packages/knowledge-mcp/skills/jushijiyuan-knowledge/SKILL.md)。
 - **支持 HTTP 请求的工作流或自建 AI** 可以调用下方读者 API。当前 MCP 使用本地 stdio。只接受远程 MCP URL 的客户端需要另外部署协议桥接。
@@ -122,3 +143,13 @@ curl -fsS "${KNOWLEDGE_API_URL:-https://jsjy-api.weiyalong.top}/api/v1/knowledge
 雷达结果包含标题、归档内容、原文摘要和原文链接。仅在来源提供摘要时填充 `original_summary`。`published_at` 为空时表示发布时间未知。公众号检索用 `POST /api/v1/knowledge/search`，结果包含已开放文章的正式微信链接。结果为空时，可以换成更具体的关键词。收到 `401` 时先运行 `knowledge-cli auth status` 检查凭证。旧版浏览器登录用户需向运营方领取读者 API Key，重新登录后重启 MCP 客户端。收到 `429` 时按返回的重试时间等待。
 
 API 服务由运营方单独部署和管理。客户端参数和凭证保存位置见 [CLI 与 MCP 命令参考](packages/knowledge-mcp/README.md)。
+
+## 关于我们
+
+如果您对我们的内容持续感兴趣，欢迎扫描二维码或点击链接加入我们的社群。如果二维码或链接失效，可以提交下方的飞书问卷，我们会通过微信联系您。
+
+![具身纪元在飞书、Substack、X、Discord 和 WhatsApp 的入口二维码](assets/eaitimes-community.png)
+
+- [填写飞书问卷](https://wcndz1kgxy49.feishu.cn/share/base/form/shrcnABEyMCEnQXgDVSi7vxO7mf)
+- [订阅 Substack](https://eraofembodiedai.substack.com/subscribe)
+- [在 X 上关注具身纪元](https://x.com/EAITimes)
