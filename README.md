@@ -15,7 +15,13 @@
 
 ## 为什么要让 AI 检索公众号文章？
 
-我们希望能为读者提供**带着问题找文章，围绕一个方向持续跟进**的渠道。比如想了解「遥操作和第一视角视频分别能采集什么数据」，你可以在常用的 AI 工具里直接问，让它从具身纪元过去的访谈、论文解读和真机案例中找出相关文章，整理每篇的要点，再点回原文细读。
+当下，读者的阅读习惯正在发生变化。越来越多的人开始使用 AI 阅读文章，遇到疑问时第一反应是向 AI 提问，而不是在订阅号列表中翻找。
+
+**然而微信公众号是一个相对封闭的内容生态，「具身纪元」公众号的已发表文章无法被外部 AI 统一获取，也难以进入读者自己的知识体系**。这意味着，只要读者没有恰好看到推送，再优质的内容也会迅速沉没，失去被阅读和引用的机会。
+
+**基于这一变化，我们希望把公众号内容接入读者日常使用的 AI 工作流。** 当读者在 AI 中询问具身智能相关问题时，AI 可以从我们过往的公众号内容中检索并给出回答，同时附上公众号原文链接，方便读者点回公众号细读。
+
+**对读者而言，公众号将从单向推送的信息流，转变为可以被 AI 随时调用的知识来源。** 读者带着问题前来，AI 帮助定位文章，读者则可以围绕自己关心的方向持续追踪，让每一个问题都能沉淀为个人知识库中的一部分。
 
 如果您想实时关注我们最新更新，欢迎关注「具身纪元」公众号。
 
@@ -164,12 +170,14 @@ curl -fsS "${KNOWLEDGE_API_URL:-https://jsjy-api.weiyalong.top}/api/v1/knowledge
 
 API 服务由运营方单独部署和管理。客户端参数和凭证保存位置见 [CLI 与 MCP 命令参考](packages/knowledge-mcp/README.md)。
 
+如果您在使用过程中有任何问题或建议，可以填写飞书问卷，我们会根据您的想法持续改进。[「具身纪元」知识库 AI 使用反馈](https://wcndz1kgxy49.feishu.cn/share/base/form/shrcnMDNJg2AiLKMpTr1RqpgIYg)
+
 ## 关于我们
 
 如果您对我们的内容持续感兴趣，欢迎扫描二维码或点击链接加入我们的社群。如果二维码或链接失效，可以提交下方的飞书问卷，我们会通过微信联系您。
 
 ![具身纪元在飞书、Substack、X、Discord 和 WhatsApp 的入口二维码](assets/eaitimes-community.png)
 
-- [填写飞书问卷](https://wcndz1kgxy49.feishu.cn/share/base/form/shrcnABEyMCEnQXgDVSi7vxO7mf)
+- [填写飞书问卷加入微信社群](https://wcndz1kgxy49.feishu.cn/share/base/form/shrcnABEyMCEnQXgDVSi7vxO7mf)
 - [订阅 Substack](https://eraofembodiedai.substack.com/subscribe)
 - [在 X 上关注具身纪元](https://x.com/EAITimes)
