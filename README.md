@@ -170,14 +170,19 @@ curl -fsS "${KNOWLEDGE_API_URL:-https://jsjy-api.weiyalong.top}/api/v1/knowledge
 
 API 服务由运营方单独部署和管理。客户端参数和凭证保存位置见 [CLI 与 MCP 命令参考](packages/knowledge-mcp/README.md)。
 
-如果您在使用过程中有任何问题或建议，可以填写飞书问卷，我们会根据您的想法持续改进。[「具身纪元」知识库 AI 使用反馈](https://wcndz1kgxy49.feishu.cn/share/base/form/shrcnMDNJg2AiLKMpTr1RqpgIYg)
+## 常见问题
+
+### 如何反馈知识库体验？
+
+使用中遇到问题或有改进建议，可以填写飞书问卷。[「具身纪元」知识库 AI 使用反馈](https://wcndz1kgxy49.feishu.cn/share/base/form/shrcnMDNJg2AiLKMpTr1RqpgIYg)
+
+### 如何加入具身纪元社群？
+
+填写飞书入群申请，具身纪元团队会根据问卷信息通过微信联系你。也可以扫下图左上角的飞书二维码填写。[具身纪元·具身智能研究交流群｜入群申请](https://wcndz1kgxy49.feishu.cn/share/base/form/shrcnABEyMCEnQXgDVSi7vxO7mf)
+
+![具身纪元社群入口二维码，左上角为飞书入群申请](https://raw.githubusercontent.com/eaitimes/eaitimes-knowledge/main/assets/eaitimes-community.png)
 
 ## 关于我们
 
-如果您对我们的内容持续感兴趣，欢迎扫描二维码或点击链接加入我们的社群。如果二维码或链接失效，可以提交下方的飞书问卷，我们会通过微信联系您。
-
-![具身纪元在飞书、Substack、X、Discord 和 WhatsApp 的入口二维码](assets/eaitimes-community.png)
-
-- [填写飞书问卷加入微信社群](https://wcndz1kgxy49.feishu.cn/share/base/form/shrcnABEyMCEnQXgDVSi7vxO7mf)
 - [订阅 Substack](https://eraofembodiedai.substack.com/subscribe)
 - [在 X 上关注具身纪元](https://x.com/EAITimes)
