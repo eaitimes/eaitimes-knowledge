@@ -33,5 +33,32 @@ jobs:
             if ((Get-FileHash $exe).Hash -ne $hash) { throw 'Update failed to restore the executable.' }
             knowledge-cli --help
             if ($LASTEXITCODE -ne 0) { throw 'Installed CLI failed.' }
+
+            $env:KNOWLEDGE_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'auto update cli'
+            $env:KNOWLEDGE_SKILL_DIR = Join-Path $env:RUNNER_TEMP 'auto update skill'
+            $env:KNOWLEDGE_AUTO_UPDATE = 'enable'
+            $id = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+            $taskName = "EAI Times Knowledge CLI Update $id"
+            try {
+              irm $url | iex
+              $task = Get-ScheduledTask -TaskName $taskName
+              if ($task.Triggers.Count -ne 2) { throw 'Automatic update triggers were not registered.' }
+              $skill = Join-Path $env:KNOWLEDGE_SKILL_DIR 'SKILL.md'
+              if (!(Select-String -LiteralPath $skill -Pattern '^name: jushijiyuan-knowledge$' -Quiet)) { throw 'Skill was not installed.' }
+              $worker = Join-Path $env:LOCALAPPDATA 'knowledge-cli-updater\install.ps1'
+              Set-Content -LiteralPath (Join-Path $env:KNOWLEDGE_SKILL_DIR '.knowledge-skill-version') -Value 'v0.0.0'
+              & $worker -ScheduledUpdate
+              $cliVersion = Get-Content -LiteralPath (Join-Path $env:KNOWLEDGE_INSTALL_DIR '.knowledge-cli-version')
+              $skillVersion = Get-Content -LiteralPath (Join-Path $env:KNOWLEDGE_SKILL_DIR '.knowledge-skill-version')
+              if (!$cliVersion -or $skillVersion -ne $cliVersion) { throw 'Scheduled update did not sync the Skill version.' }
+              $updatedExe = Join-Path $env:KNOWLEDGE_INSTALL_DIR 'knowledge-cli.exe'
+              $support = & $updatedExe support | ConvertFrom-Json
+              if ($support.community.qr_image_url -notlike '*/eaitimes-community.png') { throw 'Updated CLI did not return the community QR code.' }
+            } finally {
+              $env:KNOWLEDGE_AUTO_UPDATE = 'disable'
+              irm $url | iex
+              Remove-Item Env:KNOWLEDGE_AUTO_UPDATE
+            }
+            if (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) { throw 'Automatic update task was not removed.' }
           }
           exit $LASTEXITCODE

@@ -62,6 +62,31 @@ irm https://raw.githubusercontent.com/eaitimes/eaitimes-knowledge/main/scripts/i
 
 从源码构建需要 Node.js 22 或更新版本。步骤见 [CLI 与 MCP 命令参考](packages/knowledge-mcp/README.md)。
 
+#### 开启后台自动更新
+
+只需开启一次。系统每天检查 GitHub 最新正式版，并更新 CLI 和具身纪元 Skill。默认将 Skill 安装到用户目录下的 `.agents/skills/jushijiyuan-knowledge`。如果原先装在其他位置，开启前可用 `KNOWLEDGE_SKILL_DIR` 指定该 Skill 的目录。
+
+macOS / Linux（Linux 需要 systemd 用户会话以及 `unzip`）
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/eaitimes/eaitimes-knowledge/main/scripts/install.sh | sh -s -- --enable-auto-update
+```
+
+Windows PowerShell
+
+```powershell
+$env:KNOWLEDGE_AUTO_UPDATE = 'enable'
+try {
+    irm https://raw.githubusercontent.com/eaitimes/eaitimes-knowledge/main/scripts/install.ps1 | iex
+} finally {
+    Remove-Item Env:KNOWLEDGE_AUTO_UPDATE
+}
+```
+
+更新后，正在运行的 AI 会话在重新连接 MCP 或下次打开时加载新版。Windows 如果正在占用 CLI 文件，后台任务会在下一次运行时重试。
+
+关闭时，macOS / Linux 将上方参数改为 `--disable-auto-update`，Windows 将 `enable` 改为 `disable` 后运行一次。
+
 ### 2. 登录并试搜
 
 请先[申请读者 API Key](https://jsjy-api.weiyalong.top/apply/)。CLI 默认连接 `https://jsjy-api.weiyalong.top`，登录其他服务可指定 `--api-url URL`。macOS 或 Linux 用户可以在终端隐藏输入并保存凭证。
