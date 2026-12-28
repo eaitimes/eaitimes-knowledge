@@ -13,12 +13,12 @@ async function connect(fetchImpl, extra = {}) {
   return { client, close: async () => { await client.close(); await server.close(); } };
 }
 const json = body => new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });
-test('six read-only tools call bounded API routes with defaults and bearer key', async () => {
+test('read-only tools advertise the expected names and query bounded API routes', async () => {
   const calls = [];
   const session = await connect(async (url, init) => { calls.push([String(url), init]); return json({ article: 'source' }); });
   try {
     const tools = (await session.client.listTools()).tools;
-    assert.deepEqual(tools.map(t => t.name).sort(), ['discover_sources','find_wechat_articles','get_article','get_usage','read_article','search_articles']);
+    assert.deepEqual(tools.map(t => t.name).sort(), ['discover_sources','find_wechat_articles','get_article','get_support_info','get_usage','read_article','search_articles']);
     assert.ok(tools.every(t => t.annotations.readOnlyHint === true));
     for (const [name,args] of [['find_wechat_articles',{question:'请问有哪些机器人文章'}],['search_articles',{q:'机器人'}],['get_article',{id:'abc'}],['read_article',{id:'abc'}],['get_usage',{}]]) {
       const result = await session.client.callTool({name,arguments:args});
@@ -40,6 +40,22 @@ test('six read-only tools call bounded API routes with defaults and bearer key',
     })).isError, true);
     assert.equal(calls.length,5);
   } finally { await session.close(); }
+});
+test('MCP directs support questions to official links without calling the API', async () => {
+  let calls = 0;
+  const { client, close } = await connect(async () => { calls++; return json({}); });
+  try {
+    assert.match(client.getInstructions() ?? '', /get_support_info/);
+    const result = await client.callTool({ name: 'get_support_info', arguments: {} });
+    assert.equal(result.isError, undefined);
+    const { feedback, community } = JSON.parse(result.content[0].text);
+    assert.match(feedback.url, /\/shrcnMDNJg2AiLKMpTr1RqpgIYg$/);
+    assert.match(community.url, /\/shrcnABEyMCEnQXgDVSi7vxO7mf$/);
+    assert.match(community.qr_image_url, /\/assets\/eaitimes-community\.png$/);
+    assert.equal(calls, 0);
+  } finally {
+    await close();
+  }
 });
 test('discover_sources relays bounded discovery filters and preserves original source fields', async () => {
   const item = {
@@ -121,7 +137,9 @@ test('stdio entrypoint speaks MCP against local HTTP without logging secrets', a
   const client = new Client({name:'stdio-test',version:'1'});
   try {
     await client.connect(transport);
-    assert.equal((await client.listTools()).tools.length,6);
+    assert.ok((await client.listTools()).tools.some(tool => tool.name === 'get_support_info'));
+    const support = await client.callTool({ name: 'get_support_info', arguments: {} });
+    assert.equal(JSON.parse(support.content[0].text).community.title, '具身纪元·具身智能研究交流群｜入群申请');
     const result=await client.callTool({name:'get_usage',arguments:{}});
     assert.deepEqual(JSON.parse(result.content[0].text),{remaining:7});
     assert.equal(stderr,'');

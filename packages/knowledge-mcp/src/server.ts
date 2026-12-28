@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { ApiError, createKnowledgeClient, type KnowledgeOptions } from './client.js';
 import { articleId, discoverInput, readInput, readerSearchInput, searchInput } from './inputs.js';
+import { supportInfo } from './support.js';
 
 export type { KnowledgeOptions } from './client.js';
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
@@ -10,7 +11,9 @@ const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint
 export function createKnowledgeServer(options: KnowledgeOptions): McpServer {
   if (!options.apiKey) throw new Error('Set KNOWLEDGE_API_KEY.');
   const client = createKnowledgeClient(options);
-  const server = new McpServer({ name: 'jushijiyuan-knowledge', version: '0.4.1' });
+  const server = new McpServer({ name: 'jushijiyuan-knowledge', version: '0.4.2' }, {
+    instructions: '读者询问怎么反馈知识库使用体验或怎么加入具身纪元社群时，调用 get_support_info。反馈问题给出 feedback.url。入群问题给出 community.url，并用 Markdown 图片展示 community.qr_image_url。',
+  });
   const result = (body: unknown, isError = false) => ({
     content: [{ type: 'text' as const, text: JSON.stringify(body) }],
     ...(isError ? { isError: true } : {}),
@@ -47,5 +50,10 @@ export function createKnowledgeServer(options: KnowledgeOptions): McpServer {
   server.registerTool('get_usage', {
     description: 'Read current account API quota usage.', inputSchema: z.object({}).strict(), annotations,
   }, async () => get('/usage'));
+  server.registerTool('get_support_info', {
+    description: '获取具身纪元知识库官方反馈问卷、社群入群申请链接及二维码图片。读者询问如何反馈或如何入群时使用。',
+    inputSchema: z.object({}).strict(),
+    annotations: { ...annotations, openWorldHint: false },
+  }, async () => result(supportInfo));
   return server;
 }

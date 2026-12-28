@@ -11,6 +11,21 @@ import { promisify } from 'node:util';
 const run = promisify(execFile);
 const path = 'dist/command.js';
 
+test('CLI returns official support links without a reader profile', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'knowledge-support-'));
+  try {
+    const { stdout } = await run(process.execPath, [path, 'support'], {
+      env: { KNOWLEDGE_CONFIG_DIR: dir },
+    });
+    const { feedback, community } = JSON.parse(stdout);
+    assert.equal(feedback.url, 'https://wcndz1kgxy49.feishu.cn/share/base/form/shrcnMDNJg2AiLKMpTr1RqpgIYg');
+    assert.equal(community.url, 'https://wcndz1kgxy49.feishu.cn/share/base/form/shrcnABEyMCEnQXgDVSi7vxO7mf');
+    assert.equal(community.qr_image_url, 'https://raw.githubusercontent.com/eaitimes/eaitimes-knowledge/main/assets/eaitimes-community.png');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('CLI logs in with a key on stdin and queries through the saved profile', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'knowledge-cli-'));
   const key = 'synthetic-test-key';

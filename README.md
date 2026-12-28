@@ -133,6 +133,7 @@ claude mcp list
 | `read_article` | 按文章 ID 分段读取正文 |
 | `search_articles` | 按标题或摘要做关键词检索，支持分页 |
 | `get_usage` | 查看当前账号的请求额度 |
+| `get_support_info` | 获取官方反馈问卷、社群入群申请和二维码图 |
 
 ### 4. 用提示词设置定时任务
 
@@ -171,6 +172,8 @@ curl -fsS "${KNOWLEDGE_API_URL:-https://jsjy-api.weiyalong.top}/api/v1/knowledge
 API 服务由运营方单独部署和管理。客户端参数和凭证保存位置见 [CLI 与 MCP 命令参考](packages/knowledge-mcp/README.md)。
 
 ## 常见问题
+
+在终端运行 `knowledge-cli support` 可直接查看这两个入口，无需登录。
 
 ### 如何反馈知识库体验？
 

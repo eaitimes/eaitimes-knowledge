@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { ApiError, createKnowledgeClient, parseBaseUrl } from './client.js';
 import { DEFAULT_API_URL, clearProfile, resolveProfile, saveProfile, type Profile } from './credentials.js';
 import { articleId, discoverInput, readInput, readerSearchInput } from './inputs.js';
+import { supportInfo } from './support.js';
 
 const help = `knowledge-cli auth login [--api-url URL] --api-key-stdin
 knowledge-cli auth status
@@ -14,6 +15,7 @@ knowledge-cli article get ID
 knowledge-cli article read ID [--limit N] [--offset N]
 knowledge-cli article links ID
 knowledge-cli usage
+knowledge-cli support
 knowledge-cli mcp
 
 Query commands emit JSON. For scripts and MCP, set KNOWLEDGE_API_KEY. Override the default API (${DEFAULT_API_URL}) with KNOWLEDGE_API_URL.`;
@@ -128,7 +130,9 @@ async function main() {
     return;
   }
   let result: unknown;
-  if (command === 'auth') {
+  if (command === 'support' && rest.length === 0) {
+    result = supportInfo;
+  } else if (command === 'auth') {
     const [action, ...options] = rest;
     if (action === 'login') {
       result = await login(options);

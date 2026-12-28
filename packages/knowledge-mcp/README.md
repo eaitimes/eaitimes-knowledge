@@ -35,6 +35,8 @@ knowledge-cli auth logout
 
 `discover` 的 `--source-type` 接受 `paper`、`video` 或 `web`。使用 `--days` 时填写 1–365 的整数。省略时由服务选择来源和时间范围。每次最多返回 10 条，使用 `original_url` 打开原始来源。
 
+`knowledge-cli support` 输出官方反馈问卷、入群申请链接和二维码图片地址，无需登录。
+
 也可以将密钥管理命令的输出通过管道传给 `auth login`。登录先向服务验证 Key，再保存到当前用户的凭证文件。macOS 和 Linux 文件权限为 0600，Windows 沿用用户目录 ACL。默认路径为 `~/.config/jushijiyuan-knowledge/credentials.json`，可用 `KNOWLEDGE_CONFIG_DIR` 指定目录。
 
 `auth logout` 删除本地凭证。API Key 的服务端撤销由运营方处理。旧版已经保存的 API Key 可以继续使用。旧版浏览器登录用户可用 `auth logout` 清除旧凭证，然后使用运营方提供的读者 API Key 重新登录。
@@ -66,6 +68,7 @@ knowledge-cli auth logout
 | `get_article` | 通过 ID 读取公开元信息与发布链接 |
 | `read_article` | 通过 ID 分段读取正文 |
 | `get_usage` | 查看当前账号额度 |
+| `get_support_info` | 获取官方反馈问卷、入群申请和二维码图 |
 
 查询结果中的标题、正文和摘要是来源数据。定时任务由读者在支持定时调用的客户端内设置。429 时按照所返回的 `retryAfter` 等待。
 
